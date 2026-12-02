@@ -26,8 +26,9 @@ while(1){
 		syscall(3, filename,buffer,&sectorsRead);
 		if (sectorsRead !=0){
 			syscall(0,buffer,0,0);
+			syscall(0,"\r\n",0,0);
 		}else{
-			syscall(0,"File Not Found /r/n",0,0);
+			syscall(0,"File Not Found \r\n",0,0);
 		}
 	}
 	else if(line[0] =='e' && line[1]=='x' &&line[2]=='e' && line[3]=='c' && line[4] == ' '){
@@ -36,6 +37,7 @@ while(1){
                 }
 		/*syscall(0,filename,0,0);*/
 		syscall(4,filename,0,0);
+		syscall(0,"\r\n",0,0);
 
 	}
 
@@ -47,6 +49,7 @@ while(1){
             buffer[i]=dir[fileentry + i];
 			}
             buffer[6]=0;
+
             syscall(0,buffer,0,0);
             syscall(0,"\r\n",0,0);
       }
@@ -63,7 +66,7 @@ while(1){
 		 syscall(7,filename,0,0);
 	//	syscall(0, "Done with delete",0,0);
 }else{
-		syscall(0,"Command Not Found",0,0);
+		syscall(0,"Command Not Found\r\n",0,0);
 	}
 }
 
