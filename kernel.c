@@ -1,4 +1,4 @@
-/*Zach Swett */
+/*James Arseneau, Micheal Mylett */
 void printString(char*);
 void readString(char*);
 void readSector(char*, int);
@@ -6,8 +6,13 @@ void handleInterrupt21(int ax, int bx, int cx, int dx);
 int interrupt(int, int, int, int, int);
 void readFile(char*, char*, int*);
 void terminate(char*);
-void writeSector(char*, int); /*added*/
+void writeSector(char*, int);
+void deleteFile(char*);
+
 int main(){
+char buffer2[512];
+char buffer3[512];
+
 /*Project C Step 2 Test
 makeInterrupt21();
 /*
@@ -31,7 +36,19 @@ if (sectorsRead>0) {
 /*Step 4 Test*/
 makeInterrupt21();
 interrupt(0x21,4,"shell",0,0);
-interrupt(0x21,5,"shell",0,0);
+
+/*Part D Tests
+
+Step 1 Test
+char buffer2[512];
+ buffer2[0] = 'H';
+buffer2[1]= 'I';
+*/ 
+//char buffer3[512]; 
+//writeSector(buffer2,30);
+//readSector(buffer3, 30);
+//printString(buffer3);
+
 while(1);
 
 }
@@ -82,6 +99,7 @@ void readString(char* array){
 void readSector(char* buffer, int sector){
     int relative_sec= sector+1;
 
+
     /*used formula  AX=AH*256+AL, CX=CH*256+CL and DX=DH*256+DL where AH=2, AL=1, Bx=buffer,
       CH=0, DH=0, CL is sector+1, DL=0x80   */
 
@@ -89,15 +107,61 @@ void readSector(char* buffer, int sector){
 
 }
 
-/*Start of Project D */
+//pROJECT d Start Need to test 
 void writeSector(char* buffer, int sector){
-    int relative_sec= sector+1;
-/*only change from readSector is used 3 for AH*/
-interrupt(0x13,3*256+1,buffer, 0*256+relative_sec, 0*256+0x80);
+	int relative_sec= sector+1;
+
+    /*used formula  AX=AH*256+AL, CX=CH*256+CL and DX=DH*256+DL where AH=3, AL=>
+      CH=0, DH=0, CL is sector+1, DL=0x80   */
+
+    interrupt(0x13,3*256+1,buffer, 0*256+relative_sec, 0*256+0x80);
 
 }
 
+void deleteFile( char* filename){
+
+	char dir[512];
+	char map[512]; 
+	int fileentry=0;
+	int fileSector=0;
+	int fileFound= 0;
+		
+	readSector( dir, 2);
+	readSector( map,1);
+//interrupt(0x10, 0xe*256+'a', 0, 0, 0);
+	for(fileentry= 0; fileentry < 512; fileentry+=32){
+	//If the file is found
+	  if (filename[0]==dir[fileentry+0] && filename[1]==dir[fileentry+1] && filename[2]==dir[fileentry+2] && filename[3]==dir[fileentry+3] && filename[4]==dir[fileentry+4] && filename[5]==dir[fileentry+5]) {
+//		interrupt(0x10, 0xe*256+'c', 0, 0, 0);
+
+		//go through each sector and set it equal to 0 if it isnt already 
+
+		for (fileSector = 6; fileSector < 32; fileSector++) {
+//			interrupt(0x10, 0xe*256+'d', 0, 0, 0);
+
+			 if (dir[fileentry+fileSector] == 00) {
+				break; 
+			}else{
+				map[dir[fileentry+fileSector]] = 00;
+			}//else statement 
+		}//for statement
+	dir[fileentry] = '\0';
+	writeSector(map,1);
+	writeSector(dir,2);
+	break;
+              
+      }// if statement
+	
+    }//first for loop
+
+
+//interrupt(0x10, 0xe*256+'b', 0, 0, 0);
+ 
+}
+//end of function
+
 /* Start of Project C */
+
 
 void readFile(char* filename, char* buffer, int* sectorsRead) {
     char dir[512];
@@ -118,7 +182,7 @@ void readFile(char* filename, char* buffer, int* sectorsRead) {
                     break;
                 } else { /* does this if the directory number is not 00 */
                     readSector((char*) buffer, dir[fileentry+fileSector]);
-                    buffer += 512;
+                   buffer += 512;
                     *sectorsRead += 1;
                 }
             }
@@ -185,9 +249,12 @@ else if(ax==4){
 else if( ax==5){
 	terminate();
 	}
-else if(ax ==6){
-    writeSector((char*) bx, cx);
-    }
+else if(ax==6){
+	writeSector((char*)bx, cx);
+	}
+else if(ax==7){
+	deleteFile((char*)bx);
+	}
 }
 
 

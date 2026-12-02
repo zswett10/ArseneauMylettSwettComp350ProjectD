@@ -37,23 +37,38 @@ while(1){
 		/*syscall(0,filename,0,0);*/
 		syscall(4,filename,0,0);
 
-	}else{
-    else if(line[0] =='d' ** line[1]=='i' && line[2]=='r'){
-    sysccall(2,dir,2,0);
-    for(fileentry=0; fileentry<512; filentry=fileentry+32){
-        if(dir[fileentry] !0){
+	}
+
+	else if(line[0] =='d' && line[1]=='i' && line[2]=='r'){
+    syscall(2,dir,2,0);
+    for(fileentry=0; fileentry<512; fileentry=fileentry+32){
+        if(dir[fileentry] != '\0'){
             for(i=0; i<6; i++){
             buffer[i]=dir[fileentry + i];
-}
+			}
             buffer[6]=0;
             syscall(0,buffer,0,0);
             syscall(0,"\r\n",0,0);
       }
     }
+
+	}
+
+	else if (line[0] =='d' && line[1]=='e' && line[2]=='l' && line[3]== ' '){
+		for(i=0;i<6; i++){
+			filename[i]= line[4+ i];
+			
+		}
+	//	syscall(0,"About to delete",0,0);
+		 syscall(7,filename,0,0);
+	//	syscall(0, "Done with delete",0,0);
 }else{
 		syscall(0,"Command Not Found",0,0);
 	}
-}}
+}
+
+
+}
 
 
 
