@@ -192,7 +192,7 @@ void writeFile(char* buffer, char* filename, int numberOfSectors){
 			
 			for(i=0; i<6;i++){
 				dir[iterator1 + i]= filenameTemp[i];
-
+			}
 
 			for (iterator2 = 6; iterator2 < 32; iterator2++) { //sets all sector entries for that directory to 0
 				dir[iterator1 + iterator2] = 0;
